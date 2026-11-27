@@ -1,1 +1,27 @@
-{"name":"event-ticket-platform","version":"1.0.0","private":true,"scripts":{"dev":"tsx watch src/server.ts","build":"tsc","start":"node dist/server.js","typecheck":"tsc --noEmit"},"dependencies":{"bcrypt":"^6.0.0","dotenv":"^16.4.7","express":"^5.1.0","jsonwebtoken":"^9.0.2","pg":"^8.16.0"},"devDependencies":{"@types/bcrypt":"^5.0.2","@types/express":"^5.0.1","@types/jsonwebtoken":"^9.0.9","@types/node":"^24.0.0","@types/pg":"^8.15.0","tsx":"^4.20.0","typescript":"^5.8.3"}}
+{
+  "name": "event-ticket-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "@types/express": "^5.0.1",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.3"
+  }
+}
