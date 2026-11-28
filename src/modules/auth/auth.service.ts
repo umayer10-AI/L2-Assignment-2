@@ -2,20 +2,16 @@ import bcrypt from "bcrypt";
 import { pool } from "../../db";
 import jwt from "jsonwebtoken";
 import config from "../../config";
+import type { ILogin, ISignUp } from "../../types";
 
-const signupUserIntoDB = async (payload: {
-  name: string;
-  email: string;
-  password: string;
-  role?: string;
-}) => {
+const signupUserIntoDB = async (payload: ISignUp) => {
   const { name, email, password, role = "attendee" } = payload;
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const user = await pool.query(
     `
-    INSERT INTO users (name, email, password, role)
+    INSERT INTO users (name,email,password,role)
     VALUES ($1, $2, $3, $4)
     RETURNING id, name, email, role, created_at, updated_at
     `,
@@ -25,10 +21,8 @@ const signupUserIntoDB = async (payload: {
   return user.rows[0];
 };
 
-const loginUserIntoDB = async (payload: {
-  email: string;
-  password: string;
-}) => {
+const loginUserIntoDB = async (payload: ILogin) => {
+  
   const { email, password } = payload;
 
   const user = await pool.query(

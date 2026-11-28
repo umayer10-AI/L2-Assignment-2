@@ -2,6 +2,7 @@ import { pool } from "../../db";
 import type { AuthUser } from "../../types";
 
 const create = async (payload: Record<string, unknown>, user: AuthUser) => {
+
   const { title, description, category, date, location, total_seats, price } = payload;
 
   const result = await pool.query(
@@ -14,7 +15,9 @@ const create = async (payload: Record<string, unknown>, user: AuthUser) => {
   return result.rows[0];
 };
 
+
 const list = async (search: unknown) => {
+
   let sql = "SELECT * FROM events ORDER BY created_at DESC";
   let params: string[] = [];
 
@@ -28,23 +31,31 @@ const list = async (search: unknown) => {
 };
 
 const get = async (id: unknown) => {
+
   const result = await pool.query(
     `SELECT e.*, json_build_object('id', u.id, 'name', u.name, 'email', u.email) AS organizer
      FROM events e JOIN users u ON u.id = e.organizer_id WHERE e.id = $1`,
     [id],
   );
 
-  if (!result.rows[0]) throw new Error("Event not found");
+  if (!result.rows[0]) 
+    throw new Error("Event not found");
+
+
   return result.rows[0];
 };
 
 const update = async (id: unknown, payload: Record<string, unknown>, user: AuthUser) => {
+
   const { title, description, category, date, location, total_seats, price } = payload;
 
-  const event = await pool.query("SELECT * FROM events WHERE id = $1", [id]);
+  const event = await pool.query(`
+    SELECT * FROM events WHERE id = $1
+    `, [id]);
 
-  if (!event.rows[0]) throw new Error("Event not found");
-  if (user.role !== "organizer" || event.rows[0].organizer_id !== user.id) throw new Error("Permission denied");
+  if(!event.rows[0]) 
+    throw new Error("Event not found");
+
 
   let availableSeats = event.rows[0].available_seats;
 

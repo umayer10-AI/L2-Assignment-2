@@ -1,9 +1,9 @@
 import { pool } from "../../db";
 
-const create = async (
-  payload: { event_id: number; tickets_booked: number },
+const create = async (payload: { event_id: number; tickets_booked: number },
   userId: number,
 ) => {
+  
   const { event_id, tickets_booked } = payload || {};
     const event = await pool.query(
       "SELECT * FROM events WHERE id = $1",
