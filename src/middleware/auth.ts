@@ -16,7 +16,18 @@ const auth = (...roles: Role[]) => {
         });
       }
 
-      const decoded = jwt.verify(token, config.jwtSecret) as JwtPayload;
+      let decoded: JwtPayload;
+      try {
+        decoded = jwt.verify(token, config.jwtSecret) as JwtPayload;
+      } catch (error) {
+        if (error instanceof jwt.JsonWebTokenError) {
+          return res.status(401).json({
+            success: false,
+            message: "Invalid or expired token",
+          });
+        }
+        throw error;
+      }
 
       const user = await pool.query(
         `

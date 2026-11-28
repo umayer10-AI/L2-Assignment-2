@@ -1,6 +1,6 @@
 # Event & Ticket Booking Platform
 
-A Node.js API for event organizers and attendees to create events and manage ticket bookings. Inventory changes use PostgreSQL transactions and row locks.
+A Node.js API for event organizers and attendees to create events and manage ticket bookings.
 
 ## Features
 

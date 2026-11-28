@@ -4,29 +4,35 @@ const create = async (
   payload: { event_id: number; tickets_booked: number },
   userId: number,
 ) => {
-  const { event_id, tickets_booked } = payload;
+  const { event_id, tickets_booked } = payload || {};
+    const event = await pool.query(
+      "SELECT * FROM events WHERE id = $1",
+      [event_id],
+    );
 
-  const event = await pool.query("SELECT * FROM events WHERE id = $1", [
-    event_id,
-  ]);
+    if (!event.rows[0]) {
+      throw new Error("Event not found");
+    }
+    if (event.rows[0].organizer_id === userId) {
+      throw new Error("You cannot book your own event");
+    }
+    if (event.rows[0].available_seats < tickets_booked) {
+      throw new Error("Insufficient available seats for this event");
+    }
 
-  if (!event.rows[0]) throw new Error("Event not found");
-  if (event.rows[0].organizer_id === userId)
-    throw new Error("You cannot book your own event");
+    await pool.query(
+      "UPDATE events SET available_seats = available_seats - $1, updated_at = NOW() WHERE id = $2",
+      [tickets_booked, event_id],
+    );
 
-  await pool.query(
-    "UPDATE events SET available_seats = available_seats - $1, updated_at = NOW() WHERE id = $2",
-    [tickets_booked, event_id],
-  );
-
-  const result = await pool.query(
-    `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price)
-     VALUES ($1, $2, $3, $3::numeric * $4::numeric)
+    const result = await pool.query(
+      `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price)
+     VALUES ($1, $2, $3, $3::integer::numeric * $4::numeric)
      RETURNING id, event_id, attendee_id, tickets_booked, total_price, status, created_at, updated_at`,
-    [event_id, userId, tickets_booked, event.rows[0].price],
-  );
+      [event_id, userId, tickets_booked, event.rows[0].price],
+    );
 
-  return result.rows[0];
+    return result.rows[0];
 };
 
 const list = async (userId: number) => {

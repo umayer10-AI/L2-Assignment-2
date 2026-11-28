@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import { bookingService } from "./booking.service";
+
+
 const create = async (req: Request, res: Response) => {
   const data = await bookingService.create(req.body, req.user!.id);
   res
