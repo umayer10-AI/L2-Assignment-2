@@ -2,47 +2,24 @@
       import { createRequire } from 'module';
       const require = createRequire(import.meta.url);
     
-"use strict";
-var __create = Object.create;
-var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-  }
-  return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-  // If the importer is in node compatibility mode or this is not an ESM
-  // file that has been converted to a CommonJS file using a Babel-
-  // compatible transform (i.e. "__esModule" has not been set), then set
-  // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
-));
 
 // src/app.ts
-var import_express4 = __toESM(require("express"));
+import express from "express";
 
 // src/modules/auth/auth.route.ts
-var import_express = require("express");
+import { Router } from "express";
 
 // src/modules/auth/auth.service.ts
-var import_bcrypt = __toESM(require("bcrypt"));
+import bcrypt from "bcrypt";
 
 // src/db/index.ts
-var import_pg = require("pg");
+import { Pool } from "pg";
 
 // src/config/index.ts
-var import_dotenv = __toESM(require("dotenv"));
-var import_path = __toESM(require("path"));
-import_dotenv.default.config({
-  path: import_path.default.join(process.cwd(), ".env")
+import dotenv from "dotenv";
+import path from "path";
+dotenv.config({
+  path: path.join(process.cwd(), ".env")
 });
 var config = {
   port: process.env.PORT,
@@ -52,7 +29,7 @@ var config = {
 var config_default = config;
 
 // src/db/index.ts
-var pool = new import_pg.Pool({
+var pool = new Pool({
   connectionString: config_default.databaseUrl
 });
 var initDB = async () => {
@@ -99,10 +76,10 @@ var initDB = async () => {
 };
 
 // src/modules/auth/auth.service.ts
-var import_jsonwebtoken = __toESM(require("jsonwebtoken"));
+import jwt from "jsonwebtoken";
 var signupUserIntoDB = async (payload) => {
   const { name, email, password, role = "attendee" } = payload;
-  const hashedPassword = await import_bcrypt.default.hash(password, 10);
+  const hashedPassword = await bcrypt.hash(password, 10);
   const user = await pool.query(
     `
     INSERT INTO users (name,email,password,role)
@@ -124,7 +101,7 @@ var loginUserIntoDB = async (payload) => {
   if (user.rowCount === 0) {
     throw new Error("Invalid email or password");
   }
-  const matchPassword = await import_bcrypt.default.compare(password, user.rows[0].password);
+  const matchPassword = await bcrypt.compare(password, user.rows[0].password);
   if (!matchPassword) {
     throw new Error("Invalid email or password");
   }
@@ -132,7 +109,7 @@ var loginUserIntoDB = async (payload) => {
     id: user.rows[0].id,
     role: user.rows[0].role
   };
-  const token = import_jsonwebtoken.default.sign(jwtPayload, config_default.jwtSecret, {
+  const token = jwt.sign(jwtPayload, config_default.jwtSecret, {
     expiresIn: "7d"
   });
   return {
@@ -193,16 +170,16 @@ var authController = {
 };
 
 // src/modules/auth/auth.route.ts
-var router = (0, import_express.Router)();
+var router = Router();
 router.post("/signup", authController.signupUser);
 router.post("/login", authController.loginUser);
 var authRoute = router;
 
 // src/modules/event/event.route.ts
-var import_express2 = require("express");
+import { Router as Router2 } from "express";
 
 // src/middleware/auth.ts
-var import_jsonwebtoken2 = __toESM(require("jsonwebtoken"));
+import jwt2 from "jsonwebtoken";
 var auth = (...roles) => {
   return async (req, res, next) => {
     try {
@@ -215,9 +192,9 @@ var auth = (...roles) => {
       }
       let decoded;
       try {
-        decoded = import_jsonwebtoken2.default.verify(token, config_default.jwtSecret);
+        decoded = jwt2.verify(token, config_default.jwtSecret);
       } catch (error) {
-        if (error instanceof import_jsonwebtoken2.default.JsonWebTokenError) {
+        if (error instanceof jwt2.JsonWebTokenError) {
           return res.status(401).json({
             success: false,
             message: "Invalid or expired token"
@@ -405,7 +382,7 @@ var eventController = {
 };
 
 // src/modules/event/event.route.ts
-var router2 = (0, import_express2.Router)();
+var router2 = Router2();
 router2.post("/", auth_default("organizer"), eventController.create);
 router2.get("/", eventController.list);
 router2.get("/:id", eventController.get);
@@ -414,7 +391,7 @@ router2.delete("/:id", auth_default(), eventController.remove);
 var eventRoute = router2;
 
 // src/modules/booking/booking.route.ts
-var import_express3 = require("express");
+import { Router as Router3 } from "express";
 
 // src/modules/booking/booking.service.ts
 var create3 = async (payload, userId) => {
@@ -519,7 +496,7 @@ var bookingController = {
 };
 
 // src/modules/booking/booking.route.ts
-var router3 = (0, import_express3.Router)();
+var router3 = Router3();
 router3.use(auth_default());
 router3.post("/", bookingController.create);
 router3.get("/", bookingController.list);
@@ -576,11 +553,22 @@ var globalErrorHandler = (error, req, res, _next) => {
 var globalErrorHandler_default = globalErrorHandler;
 
 // src/app.ts
-var app = (0, import_express4.default)();
-app.use(import_express4.default.json());
+var app = express();
+app.use(express.json());
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/events", eventRoute);
 app.use("/api/v1/bookings", bookingRoute);
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "My Home Route",
+    data: {
+      Organizer: "organizer",
+      Events: "events",
+      Bookings: "bookings"
+    }
+  });
+});
 app.use((req, res) => {
   res.status(404).json({
     success: false,

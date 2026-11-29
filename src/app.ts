@@ -12,6 +12,18 @@ app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/events", eventRoute);
 app.use("/api/v1/bookings", bookingRoute);
 
+app.get("/", (req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: "My Home Route",
+    data: {
+      Organizer: "organizer",
+      Events: "events",
+      Bookings: "bookings"
+    }
+  });
+})
+
 app.use((req: Request, res: Response) => {
   res.status(404).json({
     success: false,
